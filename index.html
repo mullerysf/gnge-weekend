@@ -247,6 +247,7 @@ function viewBest(){
   const anyMust=MUST;
   const shown=S.showAll?r:r.slice(0,5);
   return `<div class="card"><h2>Best weekends so far</h2>
+  ${me?'':'<p class="note">To mark your weekends, open your own link from the group text.</p>'}
   <p class="note">${answered.length} of ${CONFIG.players.length} guys have answered.${waiting.length?` Still waiting on ${esc(waiting.map(p=>p.name.split(' ')[0]).join(', '))}.`:''}</p>
   ${shown.map((s,i)=>{
     const mustTag=!anyMust?'':s.mustOut.length?`<span class="tag out">Must-have out</span>`:s.mustMaybe.length?'':`<span class="tag ok">All must-haves in</span>`;
