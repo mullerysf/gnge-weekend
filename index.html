@@ -77,8 +77,8 @@ td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:
 const CONFIG = {
   title: 'GNGE 2027',
   // Fridays that start the weekends to choose from (YYYY-MM-DD). Every Friday in between is listed.
-  firstFriday: '2027-05-28',
-  lastFriday: '2027-09-03',
+  firstFriday: '2027-07-09',
+  lastFriday: '2027-09-24',
   // Rank weekends by must-have players first (fewest out), then by headcount.
   // Set to false to rank by headcount first and use must-haves only to break ties.
   mustHaveFirst: true,
@@ -102,8 +102,8 @@ const CONFIG = {
   // Google Form with two short-answer questions, in this order: Player, Answers.
   // Its responses go to a sheet that "anyone with the link" can view.
   // Until all four values are filled in, the app runs on made-up demo answers and saving stays off.
-  sheetId: '',
-  sheetTab: 'Form Responses 1',
+  sheetId: '1V9U5eIpe8fzdllTCOIl7qhQx37TIv_40j46vVtZlLKc',  // same spreadsheet as HandiTrack, its own tab
+  sheetTab: '',               // the new form's response tab, e.g. 'Form Responses 4'
   formAction: '',            // https://docs.google.com/forms/d/e/.../formResponse
   entries: { player:'', answers:'' },  // entry ids (numbers only) from the form's "Get pre-filled link"
 };
@@ -181,7 +181,7 @@ if(typeof module!=='undefined'){ module.exports={weekends,encode,decode,latestAn
 else (function(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const live=()=>CONFIG.sheetId && /formResponse$/.test(CONFIG.formAction) && /^\d+$/.test(CONFIG.entries.player) && /^\d+$/.test(CONFIG.entries.answers);
+const live=()=>CONFIG.sheetId && CONFIG.sheetTab && /formResponse$/.test(CONFIG.formAction) && /^\d+$/.test(CONFIG.entries.player) && /^\d+$/.test(CONFIG.entries.answers);
 const params=new URLSearchParams(location.search);
 const me=CONFIG.players.find(p=>p.code===params.get('p'));
 const admin=params.has('admin');
