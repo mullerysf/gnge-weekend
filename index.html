@@ -84,12 +84,13 @@ const CONFIG = {
   mustHaveFirst: true,
   // Set to a Friday (YYYY-MM-DD) once the deciders pick. Shows it as locked at the top.
   lockedWeekend: '',
-  // Each player's code goes in his personal link: ...?p=CODE. must: true marks a must-have player.
+  // Each player's code goes in his personal link: ...?p=CODE.
+  // Must-haves are never stored here. They come only from the captain's private link: ...?admin=1&m=CODE,CODE
   players: [
-    { name:'Shawn Mullery',  code:'3j31uh', must:true },
-    { name:'Robb Reimer',    code:'809sqm', must:true },
-    { name:'Seth Daggett',   code:'c3hqa5', must:true },
-    { name:'Brady Daggett',  code:'ktgkpb', must:true },
+    { name:'Shawn Mullery',  code:'3j31uh', must:false },
+    { name:'Robb Reimer',    code:'809sqm', must:false },
+    { name:'Seth Daggett',   code:'c3hqa5', must:false },
+    { name:'Brady Daggett',  code:'ktgkpb', must:false },
     { name:'Justin Tveit',   code:'s8ad06', must:false },
     { name:'Jeff Gianforte', code:'i1xqej', must:false },
     { name:'Brian Gibson',   code:'1m786w', must:false },
@@ -186,6 +187,9 @@ const params=new URLSearchParams(location.search);
 const me=CONFIG.players.find(p=>p.code===params.get('p'));
 const admin=params.has('admin');
 const WKS=weekends(CONFIG.firstFriday, CONFIG.lastFriday);
+const mustCodes=(params.get('m')||'').split(',').map(x=>x.trim()).filter(Boolean);
+CONFIG.players.forEach(p=>{ p.must=mustCodes.includes(p.code); });
+const MUST=CONFIG.players.some(p=>p.must);
 const S={ view: me?'mine':'best', answers:{}, mine:{}, showAll:false, loaded:false };
 
 $('#title').textContent=`${CONFIG.title} weekend picker`;
@@ -237,10 +241,10 @@ function viewMine(){
 }
 
 function viewBest(){
-  const r=rankWeekends(WKS, CONFIG.players, S.answers, CONFIG.mustHaveFirst);
+  const r=rankWeekends(WKS, CONFIG.players, S.answers, MUST && CONFIG.mustHaveFirst);
   const answered=CONFIG.players.filter(p=>S.answers[p.name]&&Object.keys(S.answers[p.name]).length);
   const waiting=CONFIG.players.filter(p=>!answered.includes(p));
-  const anyMust=CONFIG.players.some(p=>p.must);
+  const anyMust=MUST;
   const shown=S.showAll?r:r.slice(0,5);
   return `<div class="card"><h2>Best weekends so far</h2>
   <p class="note">${answered.length} of ${CONFIG.players.length} guys have answered.${waiting.length?` Still waiting on ${esc(waiting.map(p=>p.name.split(' ')[0]).join(', '))}.`:''}</p>
@@ -255,22 +259,23 @@ function viewBest(){
       <div class="sub">${outs}${mm}</div></div></div>`; }).join('')}
   ${r.length>5?`<button class="more" id="more">${S.showAll?'Show top 5':`Show all ${r.length} weekends`}</button>`:''}
   </div>
-  <p class="note">${CONFIG.mustHaveFirst?'Ranked by must-have guys first, then the most yeses.':'Ranked by the most yeses; must-have guys break ties.'}</p>`;
+  <p class="note">${!MUST?'Ranked by the most yeses, then the most maybes.':CONFIG.mustHaveFirst?'Ranked by must-have guys first, then the most yeses. Only you see this.':'Ranked by the most yeses; must-have guys break ties. Only you see this.'}</p>`;
 }
 
 function viewGrid(){
   const ini=n=>n.split(' ').map(x=>x[0]).join('');
   const cell=v=>v==='Y'?'<span class="y">✓</span>':v==='M'?'<span class="m">?</span>':v==='N'?'<span class="x">✗</span>':'';
   return `<div class="card"><h2>Everyone's answers</h2><div class="gridwrap"><table>
-  <tr><th>Weekend</th>${CONFIG.players.map(p=>`<th title="${esc(p.name)}">${esc(ini(p.name))}${p.must?'*':''}</th>`).join('')}</tr>
+  <tr><th>Weekend</th>${CONFIG.players.map(p=>`<th title="${esc(p.name)}">${esc(ini(p.name))}${MUST&&p.must?'*':''}</th>`).join('')}</tr>
   ${WKS.map(w=>`<tr><td>${esc(w.label)}</td>${CONFIG.players.map(p=>`<td>${cell((S.answers[p.name]||{})[w.id])}</td>`).join('')}</tr>`).join('')}
-  </table></div><p class="note" style="margin:10px 0 0">✓ yes · ? maybe · ✗ no${CONFIG.players.some(p=>p.must)?' · * must-have':''}</p></div>`;
+  </table></div><p class="note" style="margin:10px 0 0">✓ yes · ? maybe · ✗ no${MUST?' · * must-have':''}</p></div>`;
 }
 
 function viewLinks(){
   const base=location.origin+location.pathname;
   return `<div class="card links"><h2>Personal links</h2><p class="note">Text each guy his own link. Anyone with a link can mark for that guy, so keep them in the group.</p>
-  ${CONFIG.players.map(p=>`<div><b style="min-width:120px">${esc(p.name)}</b><code>${esc(base)}?p=${p.code}</code><button data-copy="${esc(base)}?p=${p.code}">Copy</button></div>`).join('')}</div>`;
+  ${CONFIG.players.map(p=>`<div><b style="min-width:120px">${esc(p.name)}</b><code>${esc(base)}?p=${p.code}</code><button data-copy="${esc(base)}?p=${p.code}">Copy</button></div>`).join('')}</div>`
+  + (MUST?`<div class="card links"><h2>Your private view</h2><p class="note">This link ranks by your must-haves. Keep it to yourself and the deciders.</p><div><code>${esc(base)}?admin=1&m=${mustCodes.join(',')}</code><button data-copy="${esc(base)}?admin=1&m=${mustCodes.join(',')}">Copy</button></div></div>`:'');
 }
 
 function render(){

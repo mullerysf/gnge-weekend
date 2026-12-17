@@ -8,7 +8,7 @@ One page for picking the GNGE weekend. Each guy gets his own link (no login), ma
 2. **Sheet sharing.** The HandiTrack sheet is already viewable by link, so nothing to change.
 3. **Get the entry ids.** In the form, open ⋮ > Get pre-filled link, type anything in both boxes, click Get link and copy it. The link contains `entry.<number>=` for each question.
 4. **Fill in CONFIG** at the top of `index.html`: `sheetId` (the long id in the sheet's address), `sheetTab` (the response tab's name, usually `Form Responses 1`), `formAction` (the form's address ending in `/formResponse`), and the two entry numbers.
-5. **Must-have guys.** Set `must: true` for each must-have player.
+5. **Must-have guys.** Never stored in the code. Add them only to your private link: `?admin=1&m=CODE,CODE`.
 6. **Publish.** Make this repo public, then Settings > Pages > Deploy from branch `main`, folder `/`.
 
 Until step 4 is done the page runs in demo mode with made-up answers and saving is off.
