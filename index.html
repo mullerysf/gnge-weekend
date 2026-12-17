@@ -86,24 +86,24 @@ const CONFIG = {
   lockedWeekend: '',
   // Each player's code goes in his personal link: ...?p=CODE. must: true marks a must-have player.
   players: [
-    { name:'Andy Kalweit',   code:'ml7j81', must:false },
-    { name:'Brady Daggett',  code:'ktgkpb', must:false },
-    { name:'Brian Gibson',   code:'1m786w', must:false },
-    { name:'Chris Dahl',     code:'t2ulox', must:false },
-    { name:'Jeff Gianforte', code:'i1xqej', must:false },
+    { name:'Shawn Mullery',  code:'3j31uh', must:true },
+    { name:'Robb Reimer',    code:'809sqm', must:true },
+    { name:'Seth Daggett',   code:'c3hqa5', must:true },
+    { name:'Brady Daggett',  code:'ktgkpb', must:true },
     { name:'Justin Tveit',   code:'s8ad06', must:false },
+    { name:'Jeff Gianforte', code:'i1xqej', must:false },
+    { name:'Brian Gibson',   code:'1m786w', must:false },
+    { name:'Andy Kalweit',   code:'ml7j81', must:false },
     { name:'Kyle Nees',      code:'u6z8av', must:false },
-    { name:'Matt Ritz',      code:'59salj', must:false },
     { name:'Lee Adamic',     code:'n47tv7', must:false },
-    { name:'Robb Reimer',    code:'809sqm', must:false },
-    { name:'Seth Daggett',   code:'c3hqa5', must:false },
-    { name:'Shawn Mullery',  code:'3j31uh', must:false },
+    { name:'Matt Ritz',      code:'59salj', must:false },
+    { name:'Chris Dahl',     code:'t2ulox', must:false },
   ],
   // Google Form with two short-answer questions, in this order: Player, Answers.
   // Its responses go to a sheet that "anyone with the link" can view.
   // Until all four values are filled in, the app runs on made-up demo answers and saving stays off.
   sheetId: '1V9U5eIpe8fzdllTCOIl7qhQx37TIv_40j46vVtZlLKc',  // same spreadsheet as HandiTrack, its own tab
-  sheetTab: '',               // the new form's response tab, e.g. 'Form Responses 4'
+  sheetTab: 'Weekend Form',
   formAction: '',            // https://docs.google.com/forms/d/e/.../formResponse
   entries: { player:'', answers:'' },  // entry ids (numbers only) from the form's "Get pre-filled link"
 };
@@ -194,7 +194,7 @@ $('#sub').textContent=me?`Hi ${me.name.split(' ')[0]}`:'Pick the weekend that wo
 function demoAnswers(){
   // Made-up answers so the page can be tried before the sheet is hooked up.
   let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
-  const a={}; CONFIG.players.forEach((p,i)=>{ if(i===11) return; a[p.name]={}; WKS.forEach(w=>{ const r=rnd(); a[p.name][w.id]=r<.55?'Y':r<.75?'M':'N'; }); });
+  const a={}; CONFIG.players.forEach((p,i)=>{ if(i===0) return; a[p.name]={}; WKS.forEach(w=>{ const r=rnd(); a[p.name][w.id]=r<.55?'Y':r<.75?'M':'N'; }); });
   return a;
 }
 
