@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GNGE Weekend">
+<meta name="theme-color" content="#14532d">
+<title>GNGE weekend picker</title>
+<style>
+:root{
+  --bg:#f4f6f3; --card:#ffffff; --ink:#0f1a12; --muted:#5b6b60; --line:#e2e8e0;
+  --brand:#14532d; --accent:#c8a24a; --good:#15803d; --maybe:#b7791f; --bad:#b91c1c; --chip:#eef3ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c120e; --card:#151d18; --ink:#e8efe9; --muted:#97a69b; --line:#26322a;
+    --brand:#3fa66a; --accent:#d9b75c; --good:#4ade80; --maybe:#f6c453; --bad:#f87171; --chip:#1c2721; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+header h1{font-size:19px;margin:0}
+header small{opacity:.85;font-size:12px}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;color:var(--muted);font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.banner{background:var(--chip);border-left:4px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:14px;margin:0 0 12px}
+.wk{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.wk:first-child{border-top:0}
+.wk .lbl{flex:1;min-width:0}
+.wk .lbl b{display:block}
+.wk .lbl span{font-size:12px;color:var(--muted)}
+.pick{display:flex;gap:4px}
+.pick button{width:44px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:600}
+.pick button.Y.on{background:var(--good);border-color:var(--good);color:#fff}
+.pick button.M.on{background:var(--maybe);border-color:var(--maybe);color:#fff}
+.pick button.N.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);z-index:6}
+.savebar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.savebar .msg{flex:1;font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;padding:11px 18px}
+.btn:disabled{opacity:.5}
+.msg.err{color:var(--bad)}
+.rk{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.rk:first-child{border-top:0}
+.rk .n{width:22px;color:var(--muted);font-size:14px;text-align:right;padding-top:1px}
+.rk .body{flex:1;min-width:0}
+.rk .body b{font-size:16px}
+.rk .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.rk .counts{font-variant-numeric:tabular-nums;font-size:14px;margin-top:4px}
+.y{color:var(--good);font-weight:600} .m{color:var(--maybe);font-weight:600} .x{color:var(--bad);font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.tag.ok{background:var(--good);color:#fff} .tag.out{background:var(--bad);color:#fff} .tag.lock{background:var(--accent);color:#1a1a1a}
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 5px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.links div{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.links div:first-child{border-top:0}
+.links code{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+.more{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;padding:8px 0 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">GNGE weekend picker</h1><small id="sub"></small></header>
+<main id="app"></main>
+<div class="savebar" id="savebar" hidden><div class="in"><div class="msg" id="msg"></div><button class="btn" id="save">Save</button></div></div>
+
+<script>
+// ===== CONFIG =====
+const CONFIG = {
+  title: 'GNGE 2027',
+  // Fridays that start the weekends to choose from (YYYY-MM-DD). Every Friday in between is listed.
+  firstFriday: '2027-05-28',
+  lastFriday: '2027-09-03',
+  // Rank weekends by must-have players first (fewest out), then by headcount.
+  // Set to false to rank by headcount first and use must-haves only to break ties.
+  mustHaveFirst: true,
+  // Set to a Friday (YYYY-MM-DD) once the deciders pick. Shows it as locked at the top.
+  lockedWeekend: '',
+  // Each player's code goes in his personal link: ...?p=CODE. must: true marks a must-have player.
+  players: [
+    { name:'Andy Kalweit',   code:'ml7j81', must:false },
+    { name:'Brady Daggett',  code:'ktgkpb', must:false },
+    { name:'Brian Gibson',   code:'1m786w', must:false },
+    { name:'Chris Dahl',     code:'t2ulox', must:false },
+    { name:'Jeff Gianforte', code:'i1xqej', must:false },
+    { name:'Justin Tveit',   code:'s8ad06', must:false },
+    { name:'Kyle Nees',      code:'u6z8av', must:false },
+    { name:'Matt Ritz',      code:'59salj', must:false },
+    { name:'Lee Adamic',     code:'n47tv7', must:false },
+    { name:'Robb Reimer',    code:'809sqm', must:false },
+    { name:'Seth Daggett',   code:'c3hqa5', must:false },
+    { name:'Shawn Mullery',  code:'3j31uh', must:false },
+  ],
+  // Google Form with two short-answer questions, in this order: Player, Answers.
+  // Its responses go to a sheet that "anyone with the link" can view.
+  // Until all four values are filled in, the app runs on made-up demo answers and saving stays off.
+  sheetId: '',
+  sheetTab: 'Form Responses 1',
+  formAction: '',            // https://docs.google.com/forms/d/e/.../formResponse
+  entries: { player:'', answers:'' },  // entry ids (numbers only) from the form's "Get pre-filled link"
+};
+
+// ===== CORE (pure logic) =====
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const utc=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(d,n)=>new Date(d.getTime()+n*864e5);
+const md=d=>`${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+
+function holidayNote(fri){
+  const y=fri.getUTCFullYear(), mon=addDays(fri,3);
+  // Memorial Day: last Monday of May. Labor Day: first Monday of September.
+  let mem=new Date(Date.UTC(y,4,31)); while(mem.getUTCDay()!==1) mem=addDays(mem,-1);
+  let lab=new Date(Date.UTC(y,8,1)); while(lab.getUTCDay()!==1) lab=addDays(lab,1);
+  const j4=Date.UTC(y,6,4);
+  if(iso(mon)===iso(mem)) return 'Memorial Day weekend';
+  if(iso(mon)===iso(lab)) return 'Labor Day weekend';
+  if(j4>=fri.getTime() && j4<=mon.getTime()) return '4th of July weekend';
+  return '';
+}
+
+function weekends(first,last){
+  const out=[]; let d=utc(first); const end=utc(last);
+  while(d<=end){ const sun=addDays(d,2); out.push({ id:iso(d), label:`${md(d)} to ${md(sun)}`, note:holidayNote(d) }); d=addDays(d,7); }
+  return out;
+}
+
+const encode=a=>Object.keys(a).sort().filter(k=>a[k]).map(k=>`${k}=${a[k]}`).join(';');
+function decode(s){
+  const a={}; String(s||'').split(';').forEach(p=>{ const m=p.trim().match(/^(\d{4}-\d{2}-\d{2})=([YMN])$/); if(m) a[m[1]]=m[2]; }); return a;
+}
+
+// rows: [[timestamp, player, answers], ...] in sheet order. The last row for a player wins.
+function latestAnswers(rows, players){
+  const names=new Set(players.map(p=>p.name)), out={};
+  rows.forEach(r=>{ const n=String(r[1]||'').trim(); if(names.has(n)) out[n]=decode(r[2]); });
+  return out;
+}
+
+function rankWeekends(wks, players, answers, mustHaveFirst){
+  const list=wks.map(w=>{
+    const s={ w, yes:[], maybe:[], no:[], none:[], mustOut:[], mustMaybe:[] };
+    players.forEach(p=>{
+      const v=(answers[p.name]||{})[w.id];
+      const bucket=v==='Y'?s.yes:v==='M'?s.maybe:v==='N'?s.no:s.none;
+      bucket.push(p.name);
+      if(p.must && v==='N') s.mustOut.push(p.name);
+      if(p.must && v!=='Y' && v!=='N') s.mustMaybe.push(p.name);
+    });
+    return s;
+  });
+  const head=(a,b)=>(b.yes.length-a.yes.length)||(b.maybe.length-a.maybe.length)||(a.no.length-b.no.length);
+  const must=(a,b)=>(a.mustOut.length-b.mustOut.length)||(a.mustMaybe.length-b.mustMaybe.length);
+  return list.sort((a,b)=>(mustHaveFirst?(must(a,b)||head(a,b)):(head(a,b)||must(a,b)))||a.w.id.localeCompare(b.w.id));
+}
+
+function parseCsv(text){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+// ===== CORE END =====
+
+if(typeof module!=='undefined'){ module.exports={weekends,encode,decode,latestAnswers,rankWeekends,parseCsv,holidayNote}; }
+else (function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const live=()=>CONFIG.sheetId && /formResponse$/.test(CONFIG.formAction) && /^\d+$/.test(CONFIG.entries.player) && /^\d+$/.test(CONFIG.entries.answers);
+const params=new URLSearchParams(location.search);
+const me=CONFIG.players.find(p=>p.code===params.get('p'));
+const admin=params.has('admin');
+const WKS=weekends(CONFIG.firstFriday, CONFIG.lastFriday);
+const S={ view: me?'mine':'best', answers:{}, mine:{}, showAll:false, loaded:false };
+
+$('#title').textContent=`${CONFIG.title} weekend picker`;
+$('#sub').textContent=me?`Hi ${me.name.split(' ')[0]}`:'Pick the weekend that works for the most guys';
+
+function demoAnswers(){
+  // Made-up answers so the page can be tried before the sheet is hooked up.
+  let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const a={}; CONFIG.players.forEach((p,i)=>{ if(i===11) return; a[p.name]={}; WKS.forEach(w=>{ const r=rnd(); a[p.name][w.id]=r<.55?'Y':r<.75?'M':'N'; }); });
+  return a;
+}
+
+async function readSheet(){
+  const url=`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(CONFIG.sheetTab)}&tq=${encodeURIComponent('select A,B,C')}`;
+  try{ const r=await fetch(url,{cache:'no-store'}); if(r.ok){ const t=await r.text(); if(!/^\s*</.test(t)) return parseCsv(t).slice(1); } }catch(e){}
+  return null;
+}
+
+async function load(){
+  if(!live()){ S.answers=demoAnswers(); S.demo=true; }
+  else { const rows=await readSheet(); if(rows){ S.answers=latestAnswers(rows, CONFIG.players); } else S.readFailed=true; }
+  if(me){
+    const local=JSON.parse(localStorage.getItem('wk.'+me.code)||'null');
+    S.mine={ ...(S.answers[me.name]||{}) };
+    if(local && local.saved && (!S.answers[me.name] || encode(S.answers[me.name])!==local.enc)) Object.assign(S.mine, decode(local.enc));
+  }
+  S.loaded=true; render();
+}
+
+function tabs(){
+  const t=[]; if(me) t.push(['mine','My weekends']); t.push(['best','Best weekends'],['grid','Everyone']); if(admin) t.push(['links','Links']);
+  return `<div class="seg">${t.map(([k,l])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}</div>`;
+}
+
+function banners(){
+  let h='';
+  if(S.demo) h+=`<div class="banner">Demo mode: these answers are made up. Saving switches on once the Google Form and sheet are added to the app.</div>`;
+  if(S.readFailed) h+=`<div class="banner">Couldn't read the sheet just now. Pull to refresh in a minute.</div>`;
+  if(CONFIG.lockedWeekend){ const w=WKS.find(x=>x.id===CONFIG.lockedWeekend); if(w) h+=`<div class="banner"><b>Locked in: ${esc(w.label)}</b> <span class="tag lock">GNGE ${CONFIG.lockedWeekend.slice(0,4)}</span></div>`; }
+  return h;
+}
+
+function viewMine(){
+  const n=WKS.filter(w=>S.mine[w.id]).length;
+  return `<div class="card"><h2>Can you make it?</h2><p class="note">Tap Yes, Maybe or No for each weekend, then Save. You can come back and change it anytime with this same link.</p>
+  ${WKS.map(w=>{ const v=S.mine[w.id]||''; return `<div class="wk"><div class="lbl"><b>${esc(w.label)}</b>${w.note?`<span>${esc(w.note)}</span>`:''}</div>
+    <div class="pick">${['Y','M','N'].map(k=>`<button class="${k} ${v===k?'on':''}" data-w="${w.id}" data-k="${k}">${k==='Y'?'Yes':k==='M'?'Maybe':'No'}</button>`).join('')}</div></div>`; }).join('')}
+  </div><p class="note">${n} of ${WKS.length} weekends marked.</p>`;
+}
+
+function viewBest(){
+  const r=rankWeekends(WKS, CONFIG.players, S.answers, CONFIG.mustHaveFirst);
+  const answered=CONFIG.players.filter(p=>S.answers[p.name]&&Object.keys(S.answers[p.name]).length);
+  const waiting=CONFIG.players.filter(p=>!answered.includes(p));
+  const anyMust=CONFIG.players.some(p=>p.must);
+  const shown=S.showAll?r:r.slice(0,5);
+  return `<div class="card"><h2>Best weekends so far</h2>
+  <p class="note">${answered.length} of ${CONFIG.players.length} guys have answered.${waiting.length?` Still waiting on ${esc(waiting.map(p=>p.name.split(' ')[0]).join(', '))}.`:''}</p>
+  ${shown.map((s,i)=>{
+    const mustTag=!anyMust?'':s.mustOut.length?`<span class="tag out">Must-have out</span>`:s.mustMaybe.length?'':`<span class="tag ok">All must-haves in</span>`;
+    const lock=CONFIG.lockedWeekend===s.w.id?`<span class="tag lock">Locked</span>`:'';
+    const outs=s.no.length?`Can't make it: ${esc(s.no.map(n=>n.split(' ')[0]).join(', '))}`:'Nobody has said no';
+    const mm=s.mustOut.length?` · Must-have out: ${esc(s.mustOut.map(n=>n.split(' ')[0]).join(', '))}`:s.mustMaybe.length?` · Must-have unsure: ${esc(s.mustMaybe.map(n=>n.split(' ')[0]).join(', '))}`:'';
+    return `<div class="rk"><div class="n">${i+1}</div><div class="body"><b>${esc(s.w.label)}</b>${lock}${mustTag}
+      ${s.w.note?`<div class="sub">${esc(s.w.note)}</div>`:''}
+      <div class="counts"><span class="y">${s.yes.length} yes</span> · <span class="m">${s.maybe.length} maybe</span> · <span class="x">${s.no.length} no</span>${s.none.length?` · ${s.none.length} no answer`:''}</div>
+      <div class="sub">${outs}${mm}</div></div></div>`; }).join('')}
+  ${r.length>5?`<button class="more" id="more">${S.showAll?'Show top 5':`Show all ${r.length} weekends`}</button>`:''}
+  </div>
+  <p class="note">${CONFIG.mustHaveFirst?'Ranked by must-have guys first, then the most yeses.':'Ranked by the most yeses; must-have guys break ties.'}</p>`;
+}
+
+function viewGrid(){
+  const ini=n=>n.split(' ').map(x=>x[0]).join('');
+  const cell=v=>v==='Y'?'<span class="y">✓</span>':v==='M'?'<span class="m">?</span>':v==='N'?'<span class="x">✗</span>':'';
+  return `<div class="card"><h2>Everyone's answers</h2><div class="gridwrap"><table>
+  <tr><th>Weekend</th>${CONFIG.players.map(p=>`<th title="${esc(p.name)}">${esc(ini(p.name))}${p.must?'*':''}</th>`).join('')}</tr>
+  ${WKS.map(w=>`<tr><td>${esc(w.label)}</td>${CONFIG.players.map(p=>`<td>${cell((S.answers[p.name]||{})[w.id])}</td>`).join('')}</tr>`).join('')}
+  </table></div><p class="note" style="margin:10px 0 0">✓ yes · ? maybe · ✗ no${CONFIG.players.some(p=>p.must)?' · * must-have':''}</p></div>`;
+}
+
+function viewLinks(){
+  const base=location.origin+location.pathname;
+  return `<div class="card links"><h2>Personal links</h2><p class="note">Text each guy his own link. Anyone with a link can mark for that guy, so keep them in the group.</p>
+  ${CONFIG.players.map(p=>`<div><b style="min-width:120px">${esc(p.name)}</b><code>${esc(base)}?p=${p.code}</code><button data-copy="${esc(base)}?p=${p.code}">Copy</button></div>`).join('')}</div>`;
+}
+
+function render(){
+  if(!S.loaded){ $('#app').innerHTML='<p class="note">Loading…</p>'; return; }
+  const v={mine:viewMine,best:viewBest,grid:viewGrid,links:viewLinks}[S.view]();
+  $('#app').innerHTML=banners()+tabs()+v;
+  $('#savebar').hidden=!(me && S.view==='mine');
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ S.view=b.dataset.v; render(); window.scrollTo(0,0); });
+  document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{ const w=b.dataset.w,k=b.dataset.k; S.mine[w]=S.mine[w]===k?'':k; S.dirty=true; render(); setMsg(''); });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copied'; }catch(e){ b.textContent='Copy failed'; } });
+  const more=$('#more'); if(more) more.onclick=()=>{ S.showAll=!S.showAll; render(); };
+}
+
+function setMsg(t,err){ const m=$('#msg'); m.textContent=t; m.className='msg'+(err?' err':''); }
+
+$('#save').onclick=async()=>{
+  if(!me) return;
+  const enc=encode(S.mine);
+  if(!enc){ setMsg('Mark at least one weekend first.',true); return; }
+  if(!live()){ setMsg('Demo mode: saving is not switched on yet.',true); return; }
+  const p=new URLSearchParams(); p.append('entry.'+CONFIG.entries.player, me.name); p.append('entry.'+CONFIG.entries.answers, enc);
+  const b=$('#save'); b.disabled=true; b.textContent='Saving…';
+  try{
+    await fetch(CONFIG.formAction,{method:'POST',mode:'no-cors',body:p});
+    localStorage.setItem('wk.'+me.code, JSON.stringify({saved:true, enc}));
+    S.answers[me.name]=decode(enc); S.dirty=false;
+    setMsg('Sent. Checking the sheet…');
+    for(let i=0;i<6;i++){
+      await new Promise(r=>setTimeout(r,2500));
+      const rows=await readSheet();
+      if(rows && encode(latestAnswers(rows,CONFIG.players)[me.name]||{})===enc){ setMsg('Saved. Thanks!'); return; }
+    }
+    setMsg('Sent, but it has not shown up in the sheet yet. Check Best weekends in a few minutes.');
+  }catch(e){ setMsg('Could not send. Check your connection and try again.',true); }
+  finally{ b.disabled=false; b.textContent='Save'; }
+};
+
+window.addEventListener('beforeunload',e=>{ if(S.dirty){ e.preventDefault(); e.returnValue=''; } });
+render(); load();
+})();
+</script>
+</body>
+</html>
